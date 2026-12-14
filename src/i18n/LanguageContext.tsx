@@ -2,11 +2,12 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import type { Lang, Text } from "../types";
 import { DICTS, format, type DictKey } from "./dict";
 import { formatPrice } from "../domain/money";
+import { safeLocalStorage } from "../utils/safeStorage";
 
 export const LANG_STORAGE_KEY = "fd.lang";
 
 /** Đọc ngôn ngữ đã lưu (sửa lỗi "mở lại app bị về tiếng Nhật"). Mặc định: tiếng Nhật. */
-export function loadLang(storage: Pick<Storage, "getItem"> | undefined = globalThis.localStorage): Lang {
+export function loadLang(storage: Pick<Storage, "getItem"> | undefined = safeLocalStorage()): Lang {
   try {
     const v = storage?.getItem(LANG_STORAGE_KEY);
     return v === "vi" || v === "ja" ? v : "ja";
@@ -35,7 +36,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   const setLang = useCallback((l: Lang) => {
     setLangState(l);
     try {
-      localStorage.setItem(LANG_STORAGE_KEY, l);
+      safeLocalStorage()?.setItem(LANG_STORAGE_KEY, l);
     } catch {
       /* chế độ riêng tư: bỏ qua */
     }

@@ -1,3 +1,4 @@
+import { safeLocalStorage } from "../utils/safeStorage";
 import { initialState, type AppState } from "./state";
 
 export const STATE_STORAGE_KEY = "fd.state.v1";
@@ -8,7 +9,7 @@ type WriteStorage = Pick<Storage, "setItem">;
 const isArr = Array.isArray;
 
 /** Đọc dữ liệu đã lưu; dữ liệu hỏng hoặc thiếu thì dùng giá trị mặc định cho từng phần. */
-export function loadState(storage: ReadStorage | undefined = globalThis.localStorage): AppState {
+export function loadState(storage: ReadStorage | undefined = safeLocalStorage()): AppState {
   try {
     const raw = storage?.getItem(STATE_STORAGE_KEY);
     if (!raw) return initialState;
@@ -26,8 +27,20 @@ export function loadState(storage: ReadStorage | undefined = globalThis.localSto
   }
 }
 
+/** Trình duyệt có cho ghi localStorage không (khung nhúng hoặc chế độ riêng tư có thể chặn). */
+export function isStorageAvailable(storage: Pick<Storage, "setItem" | "removeItem"> | undefined = safeLocalStorage()): boolean {
+  try {
+    if (!storage) return false;
+    storage.setItem("fd.probe", "1");
+    storage.removeItem("fd.probe");
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 /** Lưu dữ liệu; trả về false nếu trình duyệt từ chối (ví dụ vượt dung lượng). */
-export function saveState(state: AppState, storage: WriteStorage | undefined = globalThis.localStorage): boolean {
+export function saveState(state: AppState, storage: WriteStorage | undefined = safeLocalStorage()): boolean {
   try {
     storage?.setItem(STATE_STORAGE_KEY, JSON.stringify(state));
     return true;

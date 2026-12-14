@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Order, Review } from "../types";
 import { initialState, reducer } from "./state";
-import { loadState, saveState, STATE_STORAGE_KEY } from "./storage";
+import { isStorageAvailable, loadState, saveState, STATE_STORAGE_KEY } from "./storage";
 
 const order: Order = {
   id: "o1", stallId: "pho", code: "A123", lines: [], total: 0, pickupSlot: "2026-01-01T12:00:00Z",
@@ -48,5 +48,8 @@ describe("storage", () => {
     expect(loadState({ getItem: () => JSON.stringify({ orders: "x" }) }).orders).toEqual([]);
     expect(saveState(initialState, { setItem: () => { throw new Error("QuotaExceeded"); } })).toBe(false);
     expect(STATE_STORAGE_KEY).toBe("fd.state.v1");
+    expect(isStorageAvailable(undefined)).toBe(false);
+    expect(isStorageAvailable({ setItem: () => { throw new Error("SecurityError"); }, removeItem: () => {} })).toBe(false);
+    expect(isStorageAvailable({ setItem: () => {}, removeItem: () => {} })).toBe(true);
   });
 });

@@ -60,13 +60,15 @@ App web chạy trên điện thoại (rộng tối đa 480px), song ngữ **ti�
 
 | # | Task | Trạng thái | Cách kiểm tra |
 |---|------|-----------|---------------|
-| 1 | Bố cục, tab, đổi ngôn ngữ | ✅ Xong | Đổi VI rồi tải lại trang → vẫn tiếng Việt (`i18n.test.ts`, chạy thử trên trình duyệt) |
+| 1 | Bố cục, tab, đổi ngôn ngữ | ✅ Xong | Đổi VI rồi tải lại trang → vẫn tiếng Việt (`i18n.test.ts`, chạy thử trên trình duyệt); trình duyệt chặn lưu dữ liệu vẫn chạy (`safeStorage.test.ts`) |
 | 2 | Danh sách quầy + điểm | ✅ Xong | `ratings` test; danh sách xếp theo điểm vệ sinh |
 | 3 | Form đánh giá | ✅ Xong | Ảnh 11,9 MB → còn 59 KB, lưu thành công; đơn đã đánh giá không vào lại form được |
 | 4 | Nguyên liệu trong ngày | ✅ Xong | Tab "Nguyên liệu" |
 | 5 | Camera bếp | ✅ Xong | Nhãn "Trực tiếp", đồng hồ chạy theo giây |
-| 6 | Thực đơn + giỏ hàng | ✅ Xong | `cart` test; thanh tổng tiền dưới đáy |
+| 6 | Thực đơn + giỏ hàng | ✅ Xong | `cart` test; thanh tổng tiền dưới đáy; hộp xác nhận trong trang khi đổi quầy |
 | 7 | Giờ nhận + thanh toán + mã nhận | ✅ Xong | `pickup`, `checkout` test |
 | 8 | Trạng thái đơn + thông báo | ✅ Xong | Đặt đơn → 5 giây "Đang nấu" → 12 giây "Sẵn sàng" + thông báo + số trên tab |
 | 9 | Vé ăn | ✅ Xong | `tickets` test; trả bằng vé khi thiếu suất → báo lỗi |
 | 10 | Dữ liệu mẫu | ✅ Xong | 4 quầy, 8 đánh giá mẫu, 2 gói vé |
+
+Báo cáo tiến độ song ngữ theo mẫu Bảng 2 của sheet: xem [PROGRESS.md](PROGRESS.md).

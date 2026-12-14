@@ -1,6 +1,5 @@
 import { useMemo, useState } from "react";
 import { Header } from "../components/Header";
-import { useToast } from "../components/Toast";
 import { findStall } from "../data/sampleData";
 import { cartLines, linesCount, linesTotal } from "../domain/cart";
 import { buildOrder, CheckoutError } from "../domain/checkout";
@@ -13,10 +12,18 @@ import type { PaymentMethod } from "../types";
 import { newId } from "../utils/id";
 import { Stepper } from "./StallScreen";
 
+/** Xin quyền thông báo trình duyệt (bỏ qua nếu bị chặn, ví dụ khi app chạy trong khung nhúng). */
+function askNotificationPermission() {
+  try {
+    if ("Notification" in window && Notification.permission === "default") void Notification.requestPermission().catch(() => {});
+  } catch {
+    /* bỏ qua */
+  }
+}
+
 export function CheckoutScreen() {
   const { t, tx, price, time } = useI18n();
   const { state, dispatch, now } = useStore();
-  const toast = useToast();
   const stall = findStall(state.cart.stallId);
   const lines = stall ? cartLines(state.cart, stall) : [];
   const need = linesCount(lines);
@@ -51,14 +58,13 @@ export function CheckoutScreen() {
     try {
       const { order, tickets } = buildOrder({ cart: state.cart, stall, pickupSlot: selectedSlot, payment, orders: state.orders, tickets: state.tickets, now: new Date(), id: newId("o") });
       dispatch({ type: "order/placed", order, tickets });
-      if ("Notification" in window && Notification.permission === "default") void Notification.requestPermission().catch(() => {});
+      askNotificationPermission();
       navigate(paths.orderComplete(order.id), true);
     } catch (e) {
       let msg = String(e);
       if (e instanceof TicketError) msg = t(`err.${e.code}`, { have: e.available, need });
       else if (e instanceof CheckoutError) msg = t(`err.${e.code}`);
       setError(msg);
-      toast(msg, "error");
     }
   };
 

@@ -7,6 +7,7 @@ const ja = {
   "common.save": "保存",
   "common.cancel": "キャンセル",
   "common.edit": "編集",
+  "common.ok": "OK",
   "common.reviews": "件の評価",
   "common.noReviews": "まだ評価がありません",
   "common.meals": "{n}食",
@@ -32,6 +33,7 @@ const ja = {
   "stall.add": "追加",
   "stall.notFound": "店舗が見つかりません",
   "stall.switchCart": "カートには「{stall}」の商品があります。カートを空にしてこの店舗の商品を追加しますか？",
+  "stall.switchCartOk": "カートを入れ替える",
   "stall.ingredientsToday": "本日の食材（{date}）",
   "stall.origin": "産地",
   "stall.supplier": "仕入れ先",
@@ -131,6 +133,7 @@ const ja = {
   "tickets.planSaved": "プランを保存しました",
   "tickets.resetPlans": "プランを初期値に戻す",
   "tickets.resetDemo": "デモデータをリセット",
+  "tickets.memoryOnly": "このブラウザでは保存できないため、データは画面を閉じると消えます",
   "tickets.confirmReset": "注文・評価・食事券をすべて削除して初期状態に戻しますか？",
 } as const;
 
@@ -146,6 +149,7 @@ const vi: Dict = {
   "common.save": "Lưu",
   "common.cancel": "Hủy",
   "common.edit": "Sửa",
+  "common.ok": "Đồng ý",
   "common.reviews": "đánh giá",
   "common.noReviews": "Chưa có đánh giá nào",
   "common.meals": "{n} suất",
@@ -171,6 +175,7 @@ const vi: Dict = {
   "stall.add": "Thêm",
   "stall.notFound": "Không tìm thấy quầy",
   "stall.switchCart": "Giỏ hàng đang có món của \"{stall}\". Xóa giỏ hàng và thêm món của quầy này?",
+  "stall.switchCartOk": "Đổi giỏ hàng",
   "stall.ingredientsToday": "Nguyên liệu hôm nay ({date})",
   "stall.origin": "Xuất xứ",
   "stall.supplier": "Nhà cung cấp",
@@ -270,6 +275,7 @@ const vi: Dict = {
   "tickets.planSaved": "Đã lưu gói vé",
   "tickets.resetPlans": "Khôi phục gói mặc định",
   "tickets.resetDemo": "Đặt lại dữ liệu demo",
+  "tickets.memoryOnly": "Trình duyệt này không cho lưu dữ liệu, nên dữ liệu sẽ mất khi đóng trang",
   "tickets.confirmReset": "Xóa toàn bộ đơn, đánh giá, vé ăn và quay về trạng thái ban đầu?",
 };
 

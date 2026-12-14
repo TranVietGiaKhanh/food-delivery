@@ -1,13 +1,16 @@
 import { createContext, useContext, useEffect, useReducer, useRef, useState, type Dispatch, type ReactNode } from "react";
 import { reducer, type Action, type AppState } from "./state";
-import { loadState, saveState } from "./storage";
+import { isStorageAvailable, loadState, saveState } from "./storage";
 
 interface Store {
   state: AppState;
   dispatch: Dispatch<Action>;
   /** Thời điểm hiện tại, cập nhật mỗi giây (dùng cho trạng thái đơn tự chạy). */
   now: Date;
+  /** Lưu thất bại dù trình duyệt có cho lưu (thường do đầy bộ nhớ). */
   storageError: boolean;
+  /** false: trình duyệt chặn localStorage, dữ liệu chỉ nằm trong phiên này. */
+  storageAvailable: boolean;
 }
 
 const Ctx = createContext<Store | null>(null);
@@ -16,6 +19,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(reducer, undefined, () => loadState());
   const [now, setNow] = useState(() => new Date());
   const [storageError, setStorageError] = useState(false);
+  const [storageAvailable] = useState(() => isStorageAvailable());
   const first = useRef(true);
 
   useEffect(() => {
@@ -23,15 +27,15 @@ export function AppProvider({ children }: { children: ReactNode }) {
       first.current = false;
       return;
     }
-    setStorageError(!saveState(state));
-  }, [state]);
+    if (storageAvailable) setStorageError(!saveState(state));
+  }, [state, storageAvailable]);
 
   useEffect(() => {
     const id = setInterval(() => setNow(new Date()), 1000);
     return () => clearInterval(id);
   }, []);
 
-  return <Ctx.Provider value={{ state, dispatch, now, storageError }}>{children}</Ctx.Provider>;
+  return <Ctx.Provider value={{ state, dispatch, now, storageError, storageAvailable }}>{children}</Ctx.Provider>;
 }
 
 export function useStore(): Store {

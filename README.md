@@ -2,7 +2,9 @@
 
 Ứng dụng web cho điện thoại để **đặt món trước tại các quầy ăn**: xem điểm vệ sinh, camera bếp, nguyên liệu trong ngày, đặt món và chọn giờ nhận, theo dõi trạng thái đơn, đánh giá sau khi nhận đồ, và dùng vé ăn định kỳ. Có hai ngôn ngữ: tiếng Nhật và tiếng Việt.
 
-Kế hoạch và cách từng task trong sheet được hiện thực: xem [PLAN.md](PLAN.md).
+Bản chạy thử trực tuyến (riêng tư, chủ sở hữu chia sẻ từ trang claude.ai): https://claude.ai/artifact/1KZgxCTVA5xcDX9xSwNSep
+
+Kế hoạch và cách từng task trong sheet được hiện thực: xem [PLAN.md](PLAN.md). Báo cáo tiến độ song ngữ (JP/VN) theo mẫu sheet: [PROGRESS.md](PROGRESS.md).
 
 ## Chạy
 
@@ -42,18 +44,20 @@ React 19 + TypeScript + Vite, CSS thuần. Không có máy chủ: dữ liệu m�
 
 ```
 src/
+  utils/                 tạo mã, nén ảnh, truy cập localStorage an toàn
   data/sampleData.ts     4 quầy, thực đơn, nguyên liệu, đánh giá mẫu, gói vé
   domain/                logic thuần có kiểm thử: điểm đánh giá, giỏ hàng, giờ nhận,
                          trạng thái đơn + mã nhận, vé ăn, đặt đơn, kích thước ảnh, giá tiền
   i18n/                  từ điển ja/vi + lưu ngôn ngữ
   store/                 reducer + lưu/đọc localStorage
-  components/            Header (JA/VI), TabBar (số đơn sẵn sàng), KitchenCamera, Stars, Toast
+  components/            Header (JA/VI), TabBar (số đơn sẵn sàng), KitchenCamera, Stars, Toast, ConfirmDialog
   screens/               các màn hình
-  router.ts              điều hướng bằng hash (#/stalls, #/stall/:id/:tab, #/checkout, ...)
+  router.ts              điều hướng bằng hash dạng #ten (#stalls, #stall-pho-menu, #checkout, #done-<mã đơn>, ...)
 ```
 
 ## Giới hạn của bản MVP
 
 - Camera bếp là cảnh mô phỏng, chưa nối luồng video thật.
 - Trạng thái đơn tự chạy theo thời gian để demo; chưa có màn hình cho nhân viên quầy.
-- Mua vé không thanh toán thật. Dữ liệu chỉ nằm trên trình duyệt đang dùng.
+- Mua vé không thanh toán thật. Dữ liệu chỉ nằm trên trình duyệt đang dùng; nếu trình duyệt chặn lưu thì dữ liệu mất khi đóng trang (app có báo).
+- Thông báo của trình duyệt chỉ hiện khi được cho phép; trong khung nhúng chỉ có thông báo trong app.

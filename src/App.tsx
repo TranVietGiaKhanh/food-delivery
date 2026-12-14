@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { TabBar } from "./components/TabBar";
+import { ConfirmProvider } from "./components/ConfirmDialog";
 import { ToastProvider, useToast } from "./components/Toast";
 import { findStall } from "./data/sampleData";
 import { orderStatus } from "./domain/orders";
@@ -34,7 +35,11 @@ function ReadyNotifier() {
         /* một số trình duyệt di động không cho tạo Notification trực tiếp */
       }
     }
-    navigator.vibrate?.(200);
+    try {
+      navigator.vibrate?.(200);
+    } catch {
+      /* bỏ qua */
+    }
     dispatch({ type: "order/notified", orderIds: ready.map((o) => o.id) });
   }, [state.orders, now, dispatch, t, tx, toast]);
   return null;
@@ -88,7 +93,9 @@ export default function App() {
     <LanguageProvider>
       <AppProvider>
         <ToastProvider>
-          <Screens />
+          <ConfirmProvider>
+            <Screens />
+          </ConfirmProvider>
         </ToastProvider>
       </AppProvider>
     </LanguageProvider>

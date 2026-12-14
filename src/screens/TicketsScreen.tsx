@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useConfirm } from "../components/ConfirmDialog";
 import { Header } from "../components/Header";
 import { useToast } from "../components/Toast";
 import { availableMeals, daysLeft, isActive, purchaseTicket, validatePlan } from "../domain/tickets";
@@ -11,14 +12,16 @@ export function TicketsScreen() {
   const { t, tx, price, date } = useI18n();
   const { state, dispatch, now } = useStore();
   const toast = useToast();
+  const confirm = useConfirm();
+  const { storageAvailable } = useStore();
   const [editing, setEditing] = useState<string | null>(null);
 
   const available = availableMeals(state.tickets, now);
   const active = state.tickets.filter((x) => isActive(x, now)).sort((a, b) => a.expiresAt.localeCompare(b.expiresAt));
   const tickets = [...state.tickets].sort((a, b) => Number(isActive(b, now)) - Number(isActive(a, now)) || b.purchasedAt.localeCompare(a.purchasedAt));
 
-  const buy = (plan: TicketPlan) => {
-    if (!window.confirm(t("tickets.confirmBuy", { name: tx(plan.name) }))) return;
+  const buy = async (plan: TicketPlan) => {
+    if (!(await confirm(t("tickets.confirmBuy", { name: tx(plan.name) }), { confirmLabel: t("tickets.buy") }))) return;
     dispatch({ type: "ticket/purchased", ticket: purchaseTicket(plan, new Date(), newId("t")) });
     toast(t("tickets.bought", { name: tx(plan.name) }), "success");
   };
@@ -89,7 +92,7 @@ export function TicketsScreen() {
                   <div className="price">{price(p.price)}</div>
                 </div>
                 <div className="plan-actions">
-                  <button type="button" className="btn btn-sm" onClick={() => buy(p)}>
+                  <button type="button" className="btn btn-sm" onClick={() => void buy(p)}>
                     {t("tickets.buy")}
                   </button>
                   <button type="button" className="btn btn-ghost btn-sm" onClick={() => setEditing(p.id)}>
@@ -101,6 +104,7 @@ export function TicketsScreen() {
           )}
         </ul>
         <p className="muted small">{t("tickets.demoPay")}</p>
+        {!storageAvailable && <p className="muted small">{t("tickets.memoryOnly")}</p>}
         <div className="footer-actions">
           <button type="button" className="btn btn-ghost btn-sm" onClick={() => dispatch({ type: "plan/reset" })}>
             ↺ {t("tickets.resetPlans")}
@@ -108,8 +112,8 @@ export function TicketsScreen() {
           <button
             type="button"
             className="btn btn-ghost btn-sm danger"
-            onClick={() => {
-              if (window.confirm(t("tickets.confirmReset"))) dispatch({ type: "demo/reset" });
+            onClick={async () => {
+              if (await confirm(t("tickets.confirmReset"), { confirmLabel: t("tickets.resetDemo"), danger: true })) dispatch({ type: "demo/reset" });
             }}
           >
             ⚠ {t("tickets.resetDemo")}

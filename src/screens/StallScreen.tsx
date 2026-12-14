@@ -5,6 +5,7 @@ import { Stars } from "../components/Stars";
 import { findStall, SAMPLE_REVIEWS } from "../data/sampleData";
 import { cartLines, linesCount, linesTotal, qtyOf } from "../domain/cart";
 import { averageScores, reviewsForStall, SCORE_KEYS } from "../domain/ratings";
+import { useConfirm } from "../components/ConfirmDialog";
 import { useI18n } from "../i18n/LanguageContext";
 import { navigate, paths, type StallTab } from "../router";
 import { useStore } from "../store/AppContext";
@@ -54,12 +55,13 @@ export function StallScreen({ stallId, tab }: { stallId: string; tab: StallTab }
 function MenuTab({ stall }: { stall: Stall }) {
   const { t, tx, price } = useI18n();
   const { state, dispatch } = useStore();
+  const confirm = useConfirm();
   const cart = state.cart;
 
-  const add = (itemId: string) => {
+  const add = async (itemId: string) => {
     if (cart.stallId && cart.stallId !== stall.id && cart.lines.length) {
       const other = findStall(cart.stallId);
-      if (!window.confirm(t("stall.switchCart", { stall: other ? tx(other.name) : "" }))) return;
+      if (!(await confirm(t("stall.switchCart", { stall: other ? tx(other.name) : "" }), { confirmLabel: t("stall.switchCartOk") }))) return;
     }
     dispatch({ type: "cart/add", stallId: stall.id, itemId });
   };
@@ -79,7 +81,7 @@ function MenuTab({ stall }: { stall: Stall }) {
               <div className="price">{price(item.price)}</div>
             </div>
             {qty === 0 ? (
-              <button type="button" className="btn btn-sm" onClick={() => add(item.id)}>
+              <button type="button" className="btn btn-sm" onClick={() => void add(item.id)}>
                 + {t("stall.add")}
               </button>
             ) : (
