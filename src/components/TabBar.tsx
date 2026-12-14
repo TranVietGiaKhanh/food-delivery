@@ -1,14 +1,15 @@
 import { useI18n } from "../i18n/LanguageContext";
 import { paths, type Route } from "../router";
-import { useStore } from "../store/AppContext";
+import { useAccount, useStore } from "../store/AppContext";
 import { readyCount } from "../domain/orders";
 
 export function TabBar({ route }: { route: Route }) {
   const { t } = useI18n();
-  const { state, now } = useStore();
-  const badge = readyCount(state.orders, now);
+  const { now } = useStore();
+  const { data } = useAccount();
+  const badge = readyCount(data.orders, now);
   const current =
-    route.name === "orders" || route.name === "orderComplete" || route.name === "review" ? "orders" : route.name === "tickets" ? "tickets" : "stalls";
+    route.name === "orders" || route.name === "review" ? "orders" : route.name === "tickets" ? "tickets" : "stalls";
   const tabs = [
     { key: "stalls", href: paths.stalls(), icon: "🏪", label: t("tab.stalls") },
     { key: "orders", href: paths.orders(), icon: "🧾", label: t("tab.orders"), badge },

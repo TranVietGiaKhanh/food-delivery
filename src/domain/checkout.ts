@@ -1,11 +1,11 @@
 import type { Cart, Order, PaymentMethod, Stall, Ticket } from "../types";
 import { cartLines, linesCount, linesTotal } from "./cart";
 import { generatePickupCode, orderStatus } from "./orders";
-import { isSlotStillValid } from "./pickup";
+import { isSlotStillValid, slotRemaining } from "./pickup";
 import { consumeMeals } from "./tickets";
 
 export class CheckoutError extends Error {
-  constructor(public readonly code: "EMPTY_CART" | "NO_SLOT" | "SLOT_PASSED") {
+  constructor(public readonly code: "EMPTY_CART" | "NO_SLOT" | "SLOT_PASSED" | "SLOT_FULL") {
     super(code);
   }
 }
@@ -15,6 +15,7 @@ export interface CheckoutInput {
   stall: Stall;
   pickupSlot: string | null;
   payment: PaymentMethod;
+  /** Mọi đơn trên máy (mọi tài khoản): dùng cho mã nhận đồ không trùng và sức chứa khung giờ. */
   orders: Order[];
   tickets: Ticket[];
   now: Date;
@@ -32,6 +33,7 @@ export function buildOrder(input: CheckoutInput): { order: Order; tickets: Ticke
   if (lines.length === 0) throw new CheckoutError("EMPTY_CART");
   if (!pickupSlot) throw new CheckoutError("NO_SLOT");
   if (!isSlotStillValid(new Date(pickupSlot), now, stall.prepMinutes)) throw new CheckoutError("SLOT_PASSED");
+  if (slotRemaining(stall.id, new Date(pickupSlot), orders) < linesCount(lines)) throw new CheckoutError("SLOT_FULL");
 
   let tickets = input.tickets;
   let ticketUsage: Order["ticketUsage"] = [];

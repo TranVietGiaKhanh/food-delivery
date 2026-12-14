@@ -3,13 +3,15 @@ import { findStall } from "../data/sampleData";
 import { linesCount } from "../domain/cart";
 import { canReview, orderStatus, sortOrders, STATUS_FLOW } from "../domain/orders";
 import { useI18n } from "../i18n/LanguageContext";
-import { paths } from "../router";
-import { useStore } from "../store/AppContext";
+import { navigate, paths } from "../router";
+import { useAccount, useStore } from "../store/AppContext";
+import { ReviewSheet } from "./ReviewSheet";
 
-export function OrdersScreen() {
+export function OrdersScreen({ reviewOrderId }: { reviewOrderId?: string }) {
   const { t, tx, time, date, price } = useI18n();
-  const { state, dispatch, now } = useStore();
-  const orders = sortOrders(state.orders, now);
+  const { dispatch, now } = useStore();
+  const { data } = useAccount();
+  const orders = sortOrders(data.orders, now);
 
   return (
     <>
@@ -77,6 +79,7 @@ export function OrdersScreen() {
           </ul>
         )}
       </main>
+      {reviewOrderId && <ReviewSheet orderId={reviewOrderId} onClose={() => navigate(paths.orders(), true)} />}
     </>
   );
 }

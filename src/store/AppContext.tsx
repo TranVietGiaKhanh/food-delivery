@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useReducer, useRef, useState, type Dispatch, type ReactNode } from "react";
-import { reducer, type Action, type AppState } from "./state";
+import { allOrders, currentUser, reducer, userData, type Action, type AppState, type UserData } from "./state";
+import type { Order, User } from "../types";
 import { isStorageAvailable, loadState, saveState } from "./storage";
 
 interface Store {
@@ -42,4 +43,10 @@ export function useStore(): Store {
   const v = useContext(Ctx);
   if (!v) throw new Error("useStore must be used inside AppProvider");
   return v;
+}
+
+/** Tài khoản đang đăng nhập và dữ liệu của nó. */
+export function useAccount(): { user: User | null; data: UserData; allOrders: Order[] } {
+  const { state } = useStore();
+  return { user: currentUser(state), data: userData(state), allOrders: allOrders(state) };
 }

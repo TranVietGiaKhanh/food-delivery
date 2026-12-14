@@ -2,28 +2,30 @@ import { useState } from "react";
 import { useConfirm } from "../components/ConfirmDialog";
 import { Header } from "../components/Header";
 import { useToast } from "../components/Toast";
-import { availableMeals, daysLeft, isActive, purchaseTicket, validatePlan } from "../domain/tickets";
+import { availableMeals, daysLeft, isActive, planPerMeal, planSavings, purchaseTicket, REFERENCE_MEAL_PRICE, validatePlan } from "../domain/tickets";
 import { useI18n } from "../i18n/LanguageContext";
-import { useStore } from "../store/AppContext";
+import { useAccount, useStore } from "../store/AppContext";
 import type { TicketPlan } from "../types";
 import { newId } from "../utils/id";
 
+const NEW_PLAN = "__new__";
+
 export function TicketsScreen() {
   const { t, tx, price, date } = useI18n();
-  const { state, dispatch, now } = useStore();
+  const { state, dispatch, now, storageAvailable } = useStore();
+  const { data } = useAccount();
   const toast = useToast();
   const confirm = useConfirm();
-  const { storageAvailable } = useStore();
   const [editing, setEditing] = useState<string | null>(null);
 
-  const available = availableMeals(state.tickets, now);
-  const active = state.tickets.filter((x) => isActive(x, now)).sort((a, b) => a.expiresAt.localeCompare(b.expiresAt));
-  const tickets = [...state.tickets].sort((a, b) => Number(isActive(b, now)) - Number(isActive(a, now)) || b.purchasedAt.localeCompare(a.purchasedAt));
+  const available = availableMeals(data.tickets, now);
+  const active = data.tickets.filter((x) => isActive(x, now)).sort((a, b) => a.expiresAt.localeCompare(b.expiresAt));
+  const tickets = [...data.tickets].sort((a, b) => Number(isActive(b, now)) - Number(isActive(a, now)) || b.purchasedAt.localeCompare(a.purchasedAt));
 
   const buy = async (plan: TicketPlan) => {
     if (!(await confirm(t("tickets.confirmBuy", { name: tx(plan.name) }), { confirmLabel: t("tickets.buy") }))) return;
     dispatch({ type: "ticket/purchased", ticket: purchaseTicket(plan, new Date(), newId("t")) });
-    toast(t("tickets.bought", { name: tx(plan.name) }), "success");
+    toast(t("tickets.bought", { name: tx(plan.name), n: plan.meals }), "success");
   };
 
   return (
@@ -53,7 +55,13 @@ export function TicketsScreen() {
                 <li key={x.id} className={`card ticket ${expired || usedUp ? "inactive" : ""}`}>
                   <div className="ticket-head">
                     <b>{tx(x.name)}</b>
-                    {expired ? <span className="tag tag-gray">{t("tickets.expired")}</span> : usedUp ? <span className="tag tag-gray">{t("tickets.usedUp")}</span> : <span className="tag">{t("tickets.daysLeft", { n: daysLeft(x, now) })}</span>}
+                    {expired ? (
+                      <span className="tag tag-gray">{t("tickets.expired")}</span>
+                    ) : usedUp ? (
+                      <span className="tag tag-gray">{t("tickets.usedUp")}</span>
+                    ) : (
+                      <span className="tag">{t("tickets.daysLeft", { n: daysLeft(x, now) })}</span>
+                    )}
                   </div>
                   <div className="bar">
                     <span className="bar-fill" style={{ width: `${(x.remaining / x.totalMeals) * 100}%` }} />
@@ -86,10 +94,13 @@ export function TicketsScreen() {
               <li key={p.id} className="card plan">
                 <div className="plan-info">
                   <b>{tx(p.name)}</b>
-                  <div className="muted small">
-                    {t("common.meals", { n: p.meals })} · {t("common.days", { n: p.days })} · {price(Math.round(p.price / p.meals))}/{t("common.meals", { n: 1 })}
+                  <div className="plan-facts small">
+                    <span>🍱 {t("common.meals", { n: p.meals })}</span>
+                    <span>📅 {t("tickets.validity", { n: p.days })}</span>
+                    <span>🏷️ {t("tickets.perMeal", { price: price(planPerMeal(p)) })}</span>
                   </div>
                   <div className="price">{price(p.price)}</div>
+                  {planSavings(p) > 0 && <div className="savings small">💰 {t("tickets.savings", { price: price(planSavings(p)) })}</div>}
                 </div>
                 <div className="plan-actions">
                   <button type="button" className="btn btn-sm" onClick={() => void buy(p)}>
@@ -102,8 +113,30 @@ export function TicketsScreen() {
               </li>
             ),
           )}
+          {editing === NEW_PLAN ? (
+            <PlanEditor
+              plan={{ id: newId("plan"), name: { ja: "", vi: "" }, meals: 20, days: 14, price: 800000 }}
+              title={t("tickets.newPlan")}
+              onCancel={() => setEditing(null)}
+              onSave={(plan) => {
+                dispatch({ type: "plan/add", plan });
+                setEditing(null);
+                toast(t("tickets.planAdded"), "success");
+              }}
+            />
+          ) : (
+            <li>
+              <button type="button" className="btn btn-outline btn-block" onClick={() => setEditing(NEW_PLAN)}>
+                + {t("tickets.addPlan")}
+              </button>
+            </li>
+          )}
         </ul>
-        <p className="muted small">{t("tickets.demoPay")}</p>
+        <p className="muted small">
+          {t("tickets.demoPay")}
+          <br />
+          {t("tickets.reference", { price: price(REFERENCE_MEAL_PRICE) })}
+        </p>
         {!storageAvailable && <p className="muted small">{t("tickets.memoryOnly")}</p>}
         <div className="footer-actions">
           <button type="button" className="btn btn-ghost btn-sm" onClick={() => dispatch({ type: "plan/reset" })}>
@@ -124,7 +157,7 @@ export function TicketsScreen() {
   );
 }
 
-function PlanEditor({ plan, onSave, onCancel }: { plan: TicketPlan; onSave: (p: TicketPlan) => void; onCancel: () => void }) {
+function PlanEditor({ plan, title, onSave, onCancel }: { plan: TicketPlan; title?: string; onSave: (p: TicketPlan) => void; onCancel: () => void }) {
   const { t } = useI18n();
   const [draft, setDraft] = useState({ ja: plan.name.ja, vi: plan.name.vi, meals: String(plan.meals), days: String(plan.days), price: String(plan.price) });
   const [error, setError] = useState(false);
@@ -138,7 +171,7 @@ function PlanEditor({ plan, onSave, onCancel }: { plan: TicketPlan; onSave: (p: 
 
   return (
     <li className="card plan-editor">
-      <h3>{t("tickets.editPlan")}</h3>
+      <h3>{title ?? t("tickets.editPlan")}</h3>
       <label className="field">
         <span>{t("tickets.nameJa")}</span>
         <input value={draft.ja} onChange={set("ja")} maxLength={40} />

@@ -8,7 +8,9 @@ import { averageScores, reviewsForStall, SCORE_KEYS } from "../domain/ratings";
 import { useConfirm } from "../components/ConfirmDialog";
 import { useI18n } from "../i18n/LanguageContext";
 import { navigate, paths, type StallTab } from "../router";
-import { useStore } from "../store/AppContext";
+import { useAccount, useStore } from "../store/AppContext";
+import { OrderSection } from "./OrderSection";
+import { Stepper } from "./Stepper";
 import type { Stall } from "../types";
 
 export function StallScreen({ stallId, tab }: { stallId: string; tab: StallTab }) {
@@ -54,9 +56,10 @@ export function StallScreen({ stallId, tab }: { stallId: string; tab: StallTab }
 
 function MenuTab({ stall }: { stall: Stall }) {
   const { t, tx, price } = useI18n();
-  const { state, dispatch } = useStore();
+  const { dispatch } = useStore();
+  const { data } = useAccount();
   const confirm = useConfirm();
-  const cart = state.cart;
+  const cart = data.cart;
 
   const add = async (itemId: string) => {
     if (cart.stallId && cart.stallId !== stall.id && cart.lines.length) {
@@ -67,6 +70,7 @@ function MenuTab({ stall }: { stall: Stall }) {
   };
 
   return (
+    <>
     <ul className="menu-list">
       {stall.menu.map((item) => {
         const qty = cart.stallId === stall.id ? qtyOf(cart, item.id) : 0;
@@ -91,28 +95,16 @@ function MenuTab({ stall }: { stall: Stall }) {
         );
       })}
     </ul>
-  );
-}
-
-export function Stepper({ value, onChange, label }: { value: number; onChange: (v: number) => void; label: string }) {
-  return (
-    <div className="stepper">
-      <button type="button" aria-label={`${label} −`} onClick={() => onChange(value - 1)}>
-        −
-      </button>
-      <span aria-live="polite">{value}</span>
-      <button type="button" aria-label={`${label} +`} onClick={() => onChange(value + 1)} disabled={value >= 20}>
-        +
-      </button>
-    </div>
+    <OrderSection stall={stall} />
+    </>
   );
 }
 
 function CartBar({ stall }: { stall: Stall }) {
   const { t, price } = useI18n();
-  const { state } = useStore();
-  if (state.cart.stallId !== stall.id) return null;
-  const lines = cartLines(state.cart, stall);
+  const { data } = useAccount();
+  if (data.cart.stallId !== stall.id) return null;
+  const lines = cartLines(data.cart, stall);
   if (!lines.length) return null;
   return (
     <div className="cart-bar">
@@ -120,9 +112,9 @@ function CartBar({ stall }: { stall: Stall }) {
         <div className="small">🛒 {t("cart.items", { n: linesCount(lines) })}</div>
         <div className="cart-total">{price(linesTotal(lines))}</div>
       </div>
-      <a className="btn" href={paths.checkout()}>
-        {t("cart.checkout")} →
-      </a>
+      <button type="button" className="btn" onClick={() => document.getElementById("order-section")?.scrollIntoView({ behavior: "smooth", block: "start" })}>
+        {t("cart.checkout")} ↓
+      </button>
     </div>
   );
 }
@@ -191,6 +183,7 @@ function IngredientsTab({ stall }: { stall: Stall }) {
   return (
     <section>
       <h2 className="section-title">🥬 {t("stall.ingredientsToday", { date: date(now) })}</h2>
+      <p className="note">📝 {t("stall.ingredientsNote")}</p>
       <ul className="ingredient-list">
         {[...stall.ingredients]
           .sort((a, b) => a.receivedAt.localeCompare(b.receivedAt))

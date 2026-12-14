@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import { Header } from "../components/Header";
+import { MiniCamera } from "../components/KitchenCamera";
 import { Stars } from "../components/Stars";
 import { STALLS, SAMPLE_REVIEWS } from "../data/sampleData";
 import { stallsByHygiene } from "../domain/ratings";
@@ -21,13 +22,11 @@ export function StallListScreen() {
           {list.map(({ stall, summary }, i) => (
             <li key={stall.id}>
               <a className="stall-card" href={paths.stall(stall.id)} style={{ ["--stall" as string]: stall.color }}>
-                <div className="stall-emoji" aria-hidden>
-                  {stall.emoji}
-                </div>
+                <MiniCamera stall={stall} />
                 <div className="stall-info">
                   <div className="stall-name">
                     <span className="rank">{i + 1}</span>
-                    {tx(stall.name)}
+                    {stall.emoji} {tx(stall.name)}
                   </div>
                   <div className="muted small">
                     {tx(stall.genre)} · {t("stalls.open")} {stall.openHours}

@@ -1,4 +1,4 @@
-import type { Review, Stall, TicketPlan } from "../types";
+import type { Review, Stall, TicketPlan, User } from "../types";
 
 /** Dữ liệu mẫu: 4 quầy với thực đơn, nguyên liệu trong ngày, nơi nhận đồ (task 10). */
 export const STALLS: Stall[] = [
@@ -121,3 +121,14 @@ export const DEFAULT_TICKET_PLANS: TicketPlan[] = [
 
 export const findStall = (id: string | null | undefined) => STALLS.find((s) => s.id === id);
 export const findMenuItem = (stall: Stall, itemId: string) => stall.menu.find((m) => m.id === itemId);
+
+/** Tài khoản demo có sẵn trên mọi trình duyệt. Mật khẩu chỉ lưu dạng băm. */
+export const DEMO_CREDENTIALS = { username: "demo", password: "demo1234" };
+export const DEMO_USER: User = {
+  id: "u-demo",
+  username: "demo",
+  displayName: "Khách demo",
+  salt: "5eed0d3m0a11ce5a1700ff1ce0b0a7c4",
+  passwordHash: "5b16db4c81f236d114d4bccbe53b81242bfb3cb252554dc36b7ce81e9e71a4d0",
+  createdAt: "2026-12-01T00:00:00.000Z",
+};

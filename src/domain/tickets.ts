@@ -54,3 +54,14 @@ export function validatePlan(p: TicketPlan): boolean {
 export function daysLeft(t: Ticket, now: Date): number {
   return Math.max(0, Math.ceil((new Date(t.expiresAt).getTime() - now.getTime()) / 86_400_000));
 }
+
+/** Giá lẻ trung bình một suất, dùng để tính số tiền tiết kiệm khi mua gói. */
+export const REFERENCE_MEAL_PRICE = 45000;
+
+export function planPerMeal(p: TicketPlan): number {
+  return Math.round(p.price / p.meals);
+}
+
+export function planSavings(p: TicketPlan, reference = REFERENCE_MEAL_PRICE): number {
+  return Math.max(0, p.meals * reference - p.price);
+}

@@ -45,6 +45,8 @@ export interface Review {
   id: string;
   stallId: string;
   orderId?: string;
+  /** Tài khoản đã viết (không có với đánh giá mẫu). */
+  userId?: string;
   reviewer: string;
   createdAt: string;
   scores: Scores;
@@ -109,4 +111,14 @@ export interface Ticket {
   remaining: number;
   purchasedAt: string;
   expiresAt: string;
+}
+
+export interface User {
+  id: string;
+  /** Tên đăng nhập: chữ thường, số, "." và "_" (3–20 ký tự), không trùng. */
+  username: string;
+  displayName: string;
+  salt: string;
+  passwordHash: string;
+  createdAt: string;
 }
